@@ -1,0 +1,74 @@
+name: meter-grid
+
+# Everything listens on the loopback interface only. The password is for this local demo.
+services:
+  postgres:
+    image: postgres:18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+    environment:
+      POSTGRES_DB: grid
+      POSTGRES_USER: grid
+      POSTGRES_PASSWORD: grid
+    command: >-
+      postgres -c shared_buffers=384MB -c max_wal_size=2GB -c checkpoint_timeout=10min -c wal_compression=lz4
+      -c max_connections=40
+    shm_size: 256mb
+    ports:
+      - "127.0.0.1:5405:5432"
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "grid"]
+      interval: 2s
+      retries: 30
+    mem_limit: 1500m
+
+  mosquitto:
+    image: eclipse-mosquitto:2@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
+    ports:
+      - "127.0.0.1:1885:1883"
+    volumes:
+      - ./docker/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto:/mosquitto/data
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_sub -p 1883 -t '$$SYS/broker/uptime' -C 1 -W 3"]
+      interval: 3s
+      retries: 20
+    mem_limit: 512m
+
+  app:
+    build: .
+    image: meter-grid:local
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/grid
+      GRID_MQTT_HOST: mosquitto
+      GRID_MQTT_PORT: "1883"
+    ports:
+      - "127.0.0.1:8405:8405"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mosquitto:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8405 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 5s
+      retries: 20
+      start_period: 60s
+    mem_limit: 1500m
+    stop_grace_period: 30s
+
+  # The town: 50,304 meters behind 96 gateways, one simulated day every eight minutes.
+  sim:
+    image: meter-grid:local
+    environment:
+      SPRING_PROFILES_ACTIVE: sim
+      GRID_MQTT_HOST: mosquitto
+      GRID_MQTT_PORT: "1883"
+    depends_on:
+      app:
+        condition: service_healthy
+    mem_limit: 900m
+
+volumes:
+  postgres:
+  mosquitto:

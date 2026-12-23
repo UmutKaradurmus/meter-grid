@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Meter Grid architecture</title>
+  <desc id="d">Simulated meters report through 96 gateways to Mosquitto. The server consumes over MQTT, writes batches into partitioned PostgreSQL, closes event-time windows, rolls them up and runs detection. Credit, a confirmed count per gateway, flows back from the server to the gateways.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#20262b"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4f7a5b"/></marker>
+  </defs>
+  <rect width="1100" height="520" rx="16" fill="#f6f8f7"/>
+
+  <g fill="#ffffff" stroke="#d5dedb" stroke-width="1.5">
+    <rect x="30" y="110" width="200" height="190" rx="12"/>
+    <rect x="310" y="140" width="150" height="130" rx="12"/>
+    <rect x="540" y="60" width="240" height="370" rx="12"/>
+    <rect x="860" y="60" width="210" height="370" rx="12"/>
+  </g>
+  <g font-size="16" font-weight="650" fill="#20262b">
+    <text x="48" y="140">Town (sim)</text>
+    <text x="328" y="170">Mosquitto</text>
+    <text x="558" y="90">Server</text>
+    <text x="878" y="90">PostgreSQL 18</text>
+  </g>
+  <g font-size="12.5" fill="#56626a">
+    <text x="48" y="164">50,304 meters</text>
+    <text x="48" y="182">96 gateways, 8 connections</text>
+    <text x="48" y="214">bounded buffer per gateway,</text>
+    <text x="48" y="232">sheds oldest household</text>
+    <text x="48" y="250">reading, counts it</text>
+    <text x="48" y="282">the only place faults exist</text>
+    <text x="328" y="194">QoS 1, shared</text>
+    <text x="328" y="212">subscription,</text>
+    <text x="328" y="230">persistent sessions</text>
+    <text x="328" y="254">bounded queue</text>
+  </g>
+
+  <g fill="#eef2f0">
+    <rect x="558" y="108" width="204" height="62" rx="8"/>
+    <rect x="558" y="180" width="204" height="62" rx="8"/>
+    <rect x="558" y="252" width="204" height="52" rx="8"/>
+    <rect x="558" y="314" width="204" height="52" rx="8"/>
+    <rect x="558" y="376" width="204" height="40" rx="8"/>
+    <rect x="878" y="108" width="174" height="62" rx="8"/>
+    <rect x="878" y="180" width="174" height="62" rx="8"/>
+    <rect x="878" y="252" width="174" height="52" rx="8"/>
+    <rect x="878" y="314" width="174" height="52" rx="8"/>
+    <rect x="878" y="376" width="174" height="40" rx="8"/>
+  </g>
+  <g font-size="13" font-weight="600" fill="#20262b">
+    <text x="570" y="130">4 consumers, 4 queues</text>
+    <text x="570" y="202">4 writers: COPY, then</text>
+    <text x="570" y="274">Watermark, window closer</text>
+    <text x="570" y="336">Detector per 15 min window</text>
+    <text x="570" y="401">REST, SSE, web UI</text>
+    <text x="890" y="130">reading</text>
+    <text x="890" y="202">identity, ledger, late</text>
+    <text x="890" y="274">usage 1 min, 15 min, day</text>
+    <text x="890" y="336">alarm</text>
+    <text x="890" y="401">window_state</text>
+  </g>
+  <g font-size="11.5" fill="#56626a">
+    <text x="570" y="148">one queue per writer, by meter</text>
+    <text x="570" y="163">ack only after commit</text>
+    <text x="570" y="220">INSERT .. ON CONFLICT DO</text>
+    <text x="570" y="235">NOTHING, counts, confirms</text>
+    <text x="570" y="292">advisory lock orders both</text>
+    <text x="570" y="354">peers, balance, gateways</text>
+    <text x="890" y="148">partitioned by event time,</text>
+    <text x="890" y="163">one per (device, seq)</text>
+    <text x="890" y="220">confirmed publications,</text>
+    <text x="890" y="235">committed with the rows</text>
+    <text x="890" y="292">recomputed, never added to</text>
+    <text x="890" y="354">open and close in event time</text>
+  </g>
+
+  <g stroke="#20262b" stroke-width="2" fill="none">
+    <path d="M230 185H308" marker-end="url(#a)"/>
+    <path d="M460 185C500 185 505 140 556 140" marker-end="url(#a)"/>
+    <path d="M660 170V178" marker-end="url(#a)"/>
+    <path d="M762 205C800 205 830 140 876 140" marker-end="url(#a)"/>
+    <path d="M762 215H876" marker-end="url(#a)"/>
+    <path d="M762 278H876" marker-end="url(#a)"/>
+    <path d="M876 160C820 190 830 340 764 340" marker-end="url(#a)"/>
+    <path d="M764 328C800 320 840 326 876 334" marker-end="url(#a)"/>
+  </g>
+  <g stroke="#4f7a5b" stroke-width="2" stroke-dasharray="6 5" fill="none">
+    <path d="M556 158C500 158 520 250 462 250" marker-end="url(#b)"/>
+    <path d="M308 250H232" marker-end="url(#b)"/>
+  </g>
+  <g font-size="12" fill="#20262b">
+    <text x="240" y="176">readings</text>
+  </g>
+  <g font-size="12" fill="#3d6248" font-weight="600">
+    <text x="240" y="268">credit</text>
+    <text x="30" y="468">Back-pressure is one chain.</text>
+  </g>
+  <g font-size="12.5" fill="#56626a">
+    <text x="30" y="490">A slow database delays the commit, so the acknowledgement; the broker then stops delivering at the receive maximum, the confirmed counts stand still,</text>
+    <text x="30" y="508">each gateway stops at its credit window for however long that lasts, and a full buffer sheds by rule. Without the credit, Mosquitto discards silently.</text>
+  </g>
+</svg>

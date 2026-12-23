@@ -1,0 +1,10 @@
+**
+!pom.xml
+!mvnw
+!.mvn
+!web
+!src/main
+web/node_modules
+web/dist
+web/dist-demo
+web/test-artifacts

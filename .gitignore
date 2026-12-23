@@ -1,0 +1,11 @@
+target/
+.idea/
+*.iml
+.vscode/
+node_modules/
+dist/
+dist-demo/
+test-artifacts/
+shots.tmp.d/
+*.tmp.*
+.env*

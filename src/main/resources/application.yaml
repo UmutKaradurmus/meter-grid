@@ -1,0 +1,47 @@
+grid:
+  city-seed: 42
+  interval: 15m
+  mqtt:
+    host: localhost
+    port: 1885
+
+spring:
+  application:
+    name: meter-grid
+  datasource:
+    url: jdbc:postgresql://localhost:5405/grid
+    username: grid
+    password: grid
+    hikari:
+      maximum-pool-size: 14
+  task:
+    scheduling:
+      pool:
+        size: 6
+  threads:
+    virtual:
+      enabled: false
+  mvc:
+    problemdetails:
+      enabled: true
+  lifecycle:
+    timeout-per-shutdown-phase: 15s
+
+server:
+  port: 8405
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  structured:
+    format:
+      console: logstash

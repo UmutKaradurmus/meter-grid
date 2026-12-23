@@ -1,0 +1,9 @@
+# The simulator role: meters and gateways only, no web server and no database.
+spring:
+  main:
+    web-application-type: none
+    keep-alive: true
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+      - org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration

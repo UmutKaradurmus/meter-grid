@@ -1,0 +1,22 @@
+{
+  "name": "meter-grid-web",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:demo": "tsc --noEmit && vite build --mode demo",
+    "test": "vitest run",
+    "test:demo": "node scripts/test-demo.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^4.0.0",
+    "puppeteer-core": "^26.3.0"
+  }
+}
